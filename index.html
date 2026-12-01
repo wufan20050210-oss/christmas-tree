@@ -255,7 +255,7 @@ input[type=file]{display:none}
   <canvas id="handCanvas"></canvas>
   <div class="cam-label"><span class="rec"><i></i><span id="camTitle">手势识别</span></span><span id="camFps"></span></div>
   <div class="cam-off" id="camOff">
-    <span id="camMsg">正在请求摄像头…</span>
+    <span id="camMsg">开启摄像头后体验手势交互</span>
     <button class="cam-btn" id="camBtn" style="display:none">开启摄像头</button>
   </div>
   <div class="gest-now" id="gestNow"></div>
@@ -325,8 +325,7 @@ const MP_VER = '0.10.14';
 const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`;
 const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`;
 // 先尝试同目录下的本地模型（便于网络受限时使用），再用 Google 官方地址
-const MODEL_URLS = ['./hand_landmarker.task',
-  'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'];
+const MODEL_URLS = ['https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'];
 
 const THEMES = {
   gold: { name: '经典流光金', main: ['#FFD700', '#F3C65F', '#FFE9A8', '#E8B04A', '#FFC93C'], accent: ['#E0182D', '#14935F', '#FF4A3D', '#FFD700'],
@@ -1313,7 +1312,7 @@ setTimeout(() => {
   const l = $('#loader'); l.style.opacity = 0; setTimeout(() => l.remove(), 1300);
   toast('张开手掌散开星河 · 握拳聚合成树', 3200);
 }, 600);
-setTimeout(startCamera, 1200);
+setCam(false, '开启摄像头后体验手势交互（也可直接用鼠标拖拽 / 下方按钮）', true);
 </script>
 </body>
 </html>
