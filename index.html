@@ -3980,5 +3980,106 @@ three/build/three.module.js:
    *)
 */
 </script>
+<button id="musicBtn" aria-label="背景音乐开关" style="position:fixed;top:16px;right:16px;z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,22,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">🔇</button>
+<script>
+(() => {
+  const btn = document.getElementById('musicBtn');
+  let ctx = null, master = null, playing = false, timer = null;
+  let step = 0, nextTime = 0;
+
+  // 等十二平均律频率（A4=440）
+  const NOTE = {
+    C4: 261.64, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00,
+    A4: 440.00, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25
+  };
+  // 《We Wish You a Merry Christmas》主旋律 [音符, 拍数]
+  const MELODY = [
+    ['G4',1],['G4',1],['C5',2],['B4',1],['A4',1],['G4',2],
+    ['F4',1],['F4',1],['D5',2],['C5',1],['B4',1],['A4',2],
+    ['G4',1],['G4',1],['C5',2],['B4',1],['A4',1],['G4',2],
+    ['G4',1],['E4',1],['D4',1],['C4',2],['D4',1],['G4',2],
+    ['REST',1]
+  ];
+  const BEAT = 0.52;
+
+  function ensureCtx() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.gain.value = 0.14;
+      master.connect(ctx.destination);
+      ctx.addEventListener('statechange', refreshLabel);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+
+  function playNote(freq, when, dur) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    const o2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    o2.type = 'sine';
+    o2.frequency.value = freq * 2;
+    g2.gain.value = 0.22;
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(0.9, when + 0.03);
+    g.gain.setValueAtTime(0.9, when + dur * 0.6);
+    g.gain.linearRampToValueAtTime(0, when + dur * 0.95);
+    osc.connect(g); g.connect(master);
+    o2.connect(g2); g2.connect(master);
+    osc.start(when); osc.stop(when + dur);
+    o2.start(when); o2.stop(when + dur);
+  }
+
+  function scheduler() {
+    if (!playing || !ctx) return;
+    while (nextTime < ctx.currentTime + 0.6) {
+      const [n, b] = MELODY[step];
+      const dur = b * BEAT;
+      if (n !== 'REST') playNote(NOTE[n], nextTime, dur);
+      nextTime += dur;
+      step = (step + 1) % MELODY.length;
+    }
+  }
+
+  function refreshLabel() {
+    btn.textContent = (playing && ctx && ctx.state === 'running') ? '🔊' : '🔇';
+  }
+
+  function start() {
+    ensureCtx();
+    if (playing) return;
+    playing = true;
+    step = 0;
+    nextTime = ctx.currentTime + 0.1;
+    timer = setInterval(scheduler, 180);
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(refreshLabel).catch(() => {});
+    }
+    refreshLabel();
+  }
+
+  function stop() {
+    playing = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    if (ctx) ctx.suspend();
+    refreshLabel();
+  }
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    playing ? stop() : start();
+  });
+
+  // 浏览器自动播放被拦截时，首次点击 / 触摸 / 按键后启动
+  const autoStart = () => start();
+  window.addEventListener('pointerdown', autoStart, { once: true });
+  window.addEventListener('touchstart', autoStart, { once: true, passive: true });
+  window.addEventListener('keydown', autoStart, { once: true });
+  window.addEventListener('load', () => { try { start(); } catch (_) {} });
+})();
+</script>
 </body>
 </html>
