@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050916">
 <title>一颗平安果</title>
-<meta name="description" content="圣诞快乐，请你吃颗苹果">
+<meta name="description" content="平安夜快乐，请你吃颗苹果">
 <meta name="claude:search" content="An interactive Christmas Eve apple greeting in Chinese. Over a snowy night lake, a visitor spins a glossy red 3D apple to peel it in one unbroken ribbon; wishes gather as a vertical poem, the peel becomes a sealed letter, and the star in the core is planted and grows into a Christmas tree hung with little apples, with good wishes for exams and the new year. Music box We Wish You a Merry Christmas. Peace apple, 平安果, e-card.">
 <link rel="stylesheet" href="fonts.css">
 <style>
@@ -85,7 +85,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <canvas id="gl"></canvas>
 <canvas id="sky" style="pointer-events:none"></canvas>
 
-<div class="lay shade" id="top"><h1 class="big">平安果</h1><p>圣诞快乐，请你吃颗苹果</p></div>
+<div class="lay shade" id="top"><h1 class="big">平安果</h1><p>平安夜快乐，请你吃颗苹果</p></div>
 <div class="lay shade" id="say" aria-live="polite"></div>
 <div class="lay shade" id="low"></div>
 <div id="poem" class="shade"></div>
@@ -107,10 +107,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 {
 /* ========== 想改的字都在这里 ========== */
 const TO = "";                    // 收信人称呼
-const FROM = "圣诞节 · 2026.12.25";
+const FROM = "平安夜 · 2026.12.24";
 const POEM = ["岁岁欢愉，万事胜意","学业有成，前程似锦","考的都会，蒙的都对","平安顺遂，心想事成","新的一年，好运连连"];   // 削皮时一句句出现，会一直留着
 const LETTER = [
-  "嗨～圣诞快乐！昨天是平安夜，补送你一颗电子平安果，不占地方，也放不坏。",
+  "嗨～平安夜快乐！送你一颗电子平安果，不占地方，也放不坏。",
   "期末周加油，祝考试顺利，早日放假！",
   "提前祝你新年快乐，新的一年万事顺遂。"];
 
