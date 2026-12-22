@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050916">
+<title>一颗平安果</title>
+<meta name="description" content="圣诞快乐，请你吃颗苹果">
+<meta name="claude:search" content="An interactive Christmas Eve apple greeting in Chinese. Over a snowy night lake, a visitor spins a glossy red 3D apple to peel it in one unbroken ribbon; wishes gather as a vertical poem, the peel becomes a sealed letter, and the star in the core is planted and grows into a Christmas tree hung with little apples, with good wishes for exams and the new year. Music box We Wish You a Merry Christmas. Peace apple, 平安果, e-card.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#050916;color:#fdf1d8;font:17px/1.8 "WK","STFangsong","Songti SC","STSong","Noto Serif SC",serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid #ffdf9b;outline-offset:4px}
+.big{text-shadow:none;font-family:"MSZ","STKaiti","KaiTi",cursive;font-weight:400;color:#f8d88c;background:linear-gradient(180deg,#fffaf0,#f9dc94 45%,#d9a547 78%,#b98032);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 14px rgba(255,190,90,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.btn{min-height:48px;padding:9px 34px;border-radius:99px;letter-spacing:.3em;text-indent:.3em;color:#fdeac2;background:rgba(14,20,42,.66);border:1px solid rgba(244,208,134,.7);box-shadow:0 0 26px rgba(255,190,90,.28);transition:transform .2s,opacity .6s}
+.btn:active{transform:scale(.96)}
+@keyframes breathe{50%{box-shadow:0 0 46px rgba(255,200,110,.6)}}
+.btn{animation:breathe 2.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#bg{position:fixed;inset:0;background:#050916 url(bg-lake-m.jpg) 56% 50%/cover no-repeat;transition:filter 2.5s}
+@media (min-width:1000px){#bg{background-image:url(bg-lake.jpg)}}
+#bg.dim{filter:brightness(.72)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{touch-action:none}
+#fx{pointer-events:none}
+
+.lay{position:fixed;left:0;right:0;text-align:center;padding:0 20px;opacity:0;pointer-events:none;transition:opacity 1.1s}
+.lay.on{opacity:1}
+.lay.on button{pointer-events:auto}
+.shade{text-shadow:0 1px 3px #000,0 0 14px rgba(3,7,20,.95)}
+#top{top:calc(5.5vh + env(safe-area-inset-top))}
+#top h1{font-size:clamp(54px,9.5vh,92px);line-height:1.15;letter-spacing:.08em;text-indent:.08em}
+#top p{font-size:clamp(16px,2.1vh,20px);letter-spacing:.08em}
+#say{top:calc(9vh + env(safe-area-inset-top));max-height:var(--sayMax,none);overflow:hidden;font-size:clamp(21px,3vh,30px);letter-spacing:.06em;line-height:1.55;text-wrap:balance}
+#low{bottom:calc(7vh + env(safe-area-inset-bottom))}
+#low p{font-size:15px;margin-bottom:16px;color:#e6dcc8}
+#prog{width:min(230px,56vw);height:3px;border-radius:3px;margin:14px auto 0;background:rgba(255,240,210,.22);overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:#f3c56b}
+#swipe{display:inline-block;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff6dc 20%,rgba(255,214,140,.5) 45%,transparent 70%);animation:sw 2.2s ease-in-out infinite}
+@keyframes sw{0%{transform:translateX(-64px);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateX(64px);opacity:0}}
+
+#poem{position:fixed;left:0;right:0;top:calc(3.4vh + env(safe-area-inset-top));height:var(--poemH,min(27vh,236px));display:flex;flex-direction:row-reverse;justify-content:center;gap:clamp(14px,4.4vw,26px);pointer-events:none}
+#poem span{writing-mode:vertical-rl;font-size:var(--poemF,min(2.35vh,22px));line-height:1.35;letter-spacing:.06em;white-space:nowrap;color:#ffeec6;opacity:0;transform:translateY(-14px);filter:blur(6px);transition:opacity 1s,transform 1.1s,filter 1s}
+#poem span:nth-child(even){margin-top:1.1vh}
+#poem.on span.in{opacity:1;transform:none;filter:none}
+/* 信 */
+#mail{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .9s;perspective:1100px}
+#mail.on{opacity:1;pointer-events:auto}
+#env{position:relative;width:min(330px,82vw);aspect-ratio:1.5;transform:translateY(20px) rotate(-2deg) scale(.7);transition:transform 1s cubic-bezier(.2,1.2,.4,1),opacity .7s;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
+#mail.on #env{transform:rotate(-2deg)}
+#env.open{transform:translateY(46vh) scale(.9)!important;opacity:0;transition:transform 1s .75s ease-in,opacity .6s 1.1s}
+#env svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#flap{transform-origin:50% 0;transition:transform .8s ease-in-out}
+#env.open #flap{transform:scaleY(-1)}
+#seal{position:absolute;left:50%;top:55%;width:78px;height:78px;margin:-39px;transition:opacity .35s,transform .35s;animation:sealp 2.2s ease-in-out infinite}
+@keyframes sealp{50%{transform:scale(1.07)}}
+#env.open #seal{opacity:0;transform:scale(1.5);animation:none}
+#tip{position:absolute;left:0;right:0;top:calc(100% + 26px);text-align:center;font-size:16px;letter-spacing:.1em}
+#env.open #tip{opacity:0}
+#paper{position:absolute;width:min(420px,88vw);max-height:86vh;overflow:auto;padding:34px 28px 26px;color:#3d2417;background:#fdf3de radial-gradient(circle at 20% 8%,#fffaf0,transparent 60%);border-radius:4px;border-top:9px solid #b51d22;border-bottom:9px solid #b51d22;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 60px rgba(255,200,120,.22);opacity:0;pointer-events:none;transform:translateY(16vh) scaleY(.25);transition:transform 1.1s 1.05s cubic-bezier(.2,.9,.3,1),opacity .5s 1.05s}
+#paper.on{opacity:1;transform:none;pointer-events:auto}
+#paper p{text-wrap:pretty;margin-bottom:.75em;opacity:0;transform:translateY(8px);transition:opacity 1s,transform 1s}
+#paper p.in{opacity:1;transform:none}
+#paper .sig{text-align:right;color:#a3272a;margin:0}
+#paper button{display:block;margin:16px auto 0;min-height:44px;padding:6px 24px;border-radius:99px;background:#b51d22;color:#fff3dc;letter-spacing:.16em;opacity:0;transition:opacity 1s}
+#paper button.in{opacity:1}
+
+/* 结尾 */
+#wish{top:calc(6vh + env(safe-area-inset-top));transition:opacity 2.2s}
+#wish small{display:block;font-size:18px;letter-spacing:.3em;text-indent:.3em}
+#wish .big{display:table;margin:0 auto;padding:.04em .3em;font-family:"NS","Songti SC","STSong",serif;font-weight:600;line-height:1.36;letter-spacing:.06em;font-size:var(--wishF,min(8.6vw,5vh));white-space:nowrap}
+@media (orientation:landscape){#poem{left:5vw;right:auto;top:14vh;height:44vh;gap:2.2vw}#poem span{font-size:min(4.2vh,28px)}
+ #wish{left:4vw;right:auto;top:20vh;width:36vw;padding:0}#wish .big{font-size:min(3.5vw,8vh)}}
+#music{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center;opacity:.8}
+#music.off{opacity:.4}
+#music svg{width:21px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="fx"></canvas>
+<canvas id="gl"></canvas>
+<canvas id="sky" style="pointer-events:none"></canvas>
+
+<div class="lay shade" id="top"><h1 class="big">平安果</h1><p>圣诞快乐，请你吃颗苹果</p></div>
+<div class="lay shade" id="say" aria-live="polite"></div>
+<div class="lay shade" id="low"></div>
+<div id="poem" class="shade"></div>
+
+<div id="mail">
+  <div id="env">
+    <svg viewBox="0 0 330 220"><rect width="330" height="220" rx="7" fill="#8e1419"/><path d="M0 7V213Q0 220 7 220L165 100Z M330 7V213Q330 220 323 220L165 100Z" fill="#b51f25"/><path d="M5 219L150 112Q165 101 180 112L325 219Q322 220 318 220H12Q8 220 5 219Z" fill="#c4272d"/><g id="flap"><path d="M4 2Q6 0 10 0H320Q324 0 326 2L182 124Q165 138 148 124Z" fill="#d2343a"/><path d="M4 2L148 124Q165 138 182 124L326 2" fill="none" stroke="#f0c678" stroke-width="1.6"/></g></svg>
+    <button id="seal" aria-label="拆开贺卡"><svg viewBox="0 0 80 80"><path d="M40 3C52 1 60 8 68 16S79 32 77 44 70 65 60 71 40 79 28 75 7 62 4 49 5 24 14 14 28 5 40 3Z" fill="#dca94f"/><circle cx="40" cy="40" r="27" fill="#eec273" stroke="#b9822f" stroke-width="1.6"/><path d="M40 33C33 26 23 30 24 41 25 52 33 59 40 55 47 59 55 52 56 41 57 30 47 26 40 33Z" fill="#b9822f"/><path d="M40 33Q39 26 43 22M42 27Q49 20 54 24 49 30 42 27" fill="none" stroke="#b9822f" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <div id="tip" class="shade">果皮变成了一张贺卡，点开看看</div>
+  </div>
+  <article id="paper"></article>
+</div>
+
+<div class="lay" id="wish"><span class="big">祝你期末考试</span><span class="big">取得优异的成绩</span><span class="big">新的一年诸事顺利</span></div>
+<button id="music" class="off" aria-label="音乐开关"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+
+<script src="three.min.js"></script>
+<script>
+{
+/* ========== 想改的字都在这里 ========== */
+const TO = "";                    // 收信人称呼
+const FROM = "圣诞节 · 2026.12.25";
+const POEM = ["岁岁欢愉，万事胜意","学业有成，前程似锦","考的都会，蒙的都对","平安顺遂，心想事成","新的一年，好运连连"];   // 削皮时一句句出现，会一直留着
+const LETTER = [
+  "嗨～圣诞快乐！昨天是平安夜，补送你一颗电子平安果，不占地方，也放不坏。",
+  "期末周加油，祝考试顺利，早日放假！",
+  "提前祝你新年快乐，新的一年万事顺遂。"];
+
+const $ = s => document.querySelector(s), TAU = Math.PI*2;
+const clamp = (x,a=0,b=1) => Math.min(b,Math.max(a,x));
+const smooth = (a,b,x) => { x = clamp((x-a)/(b-a)); return x*x*(3-2*x); };
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r,ms));
+
+/* ---------- 八音盒《We Wish You a Merry Christmas》（传统民谣，公有领域） ---------- */
+let ac, bus, playing = false, nextT = 0, idx = 0;
+const V = [[67,1],[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,1],[69,1],[69,1],[74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1],[67,1],[76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[69,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,2]],
+ W2 = [[67,1],[72,1],[72,1],[72,1],[71,2],[71,1],[72,1],[71,1],[69,1],[67,2],[74,1],[76,1],[74,1],[72,1],[79,1],[67,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,2]], MEL = [...V,...V,...W2,...V];
+const VB = "CFDGCFGC", BAR = VB+VB+"CGDGCCGC"+VB, CH = {C:[48,55,64],G:[43,55,59],F:[41,57,60],D:[50,57,66]}, BEAT = .4;
+function pluck(m,t,v){
+  const f = 440*2**((m-69)/12);
+  [[1,1,2.4],[2.001,.32,1.3],[4.02,.12,.5]].forEach(([k,a,d]) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f*k; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*a,t+.006);
+    g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(bus); o.start(t); o.stop(t+d);
+  });
+}
+let beatPos = -1;
+function sched(){
+  if(!playing) return;
+  while(nextT < ac.currentTime+.5){
+    const [m,d] = MEL[idx];
+    if(m) pluck(m+12,nextT,.16);
+    if(beatPos>=0 && Math.abs(beatPos%3) < .01){ const c = CH[BAR[Math.round(beatPos/3)]||"C"]; c.forEach((n,i) => pluck(n+12,nextT+i*BEAT,.06)); }
+    nextT += d*BEAT; beatPos += d; idx++;
+    if(idx >= MEL.length){ idx = 0; beatPos = -1; }
+  }
+  setTimeout(sched,120);
+}
+function audioOn(){
+  try{
+    if(!ac){
+      ac = new (window.AudioContext||window.webkitAudioContext)(); bus = ac.createGain(); bus.gain.value = .55;
+      const dl = ac.createDelay(1), fb = ac.createGain(); dl.delayTime.value = .33; fb.gain.value = .3;
+      bus.connect(ac.destination); bus.connect(dl); dl.connect(fb); fb.connect(dl); fb.connect(ac.destination);
+    }
+    ac.resume(); if(!playing){ playing = true; nextT = ac.currentTime+.15; sched(); } $("#music").classList.remove("off");
+  }catch(e){}
+}
+const chime = n => { if(ac && playing) [0,4,7].forEach((k,i) => pluck(84+n+k,ac.currentTime+i*.07,.09)); };
+$("#music").onclick = () => { if(playing){ playing = false; ac.suspend(); $("#music").classList.add("off"); } else audioOn(); };
+document.addEventListener("visibilitychange",() => { if(ac && playing) document.hidden ? ac.suspend() : ac.resume(); });
+
+/* ---------- 场景 ---------- */
+const N = 7, KNIFE = .95;                       // 果皮圈数、下刀的位置
+let W,H,ppu,waterPx,p = -1,pT = -1,stage = "intro",split = 0,splitT = 0,fly = 0,flyT = 0,t0 = performance.now();
+const R = new THREE.WebGLRenderer({canvas:$("#gl"),alpha:true,antialias:true});
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24,1,.1,100);
+const apple = new THREE.Group(); scene.add(apple);
+const add = (c,i,x,y,z) => { const l = new THREE.DirectionalLight(c,i); l.position.set(x,y,z); scene.add(l); };
+add("#ffe2b8",2.7,3.5,4,5); add("#86b4ff",2.3,-5,2.5,-2.5); add("#ff9a4a",1.3,4,-2.5,1);
+scene.add(new THREE.AmbientLight("#8fa6d8",.35));
+new THREE.TextureLoader().load("bg-lake-m.jpg",tx => {
+  tx.mapping = THREE.EquirectangularReflectionMapping; tx.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromEquirectangular(tx).texture;
+});
+
+// 苹果的轮廓：a 从果梗(0)到果底(π)
+function prof(a,k=1){
+  let x = Math.sin(a)*(1.0+.16*Math.cos(a)), y = Math.cos(a)*1.0;
+  y -= Math.cos(a)>0 ? .46*Math.exp(-((x/.34)**2)) : -.24*Math.exp(-((x/.27)**2));
+  return [x*k,y*k];
+}
+const lathe = k => new THREE.LatheGeometry(Array.from({length:97},(_,i) => { const [x,y] = prof(Math.PI*i/96,k); return new THREE.Vector2(Math.max(x,.0001),y); }),96);
+function canvasTex(w,h,draw){ const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"),w,h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; t.flipY = false; return t; }
+const rnd = (a,b) => a+Math.random()*(b-a);
+const skinTex = canvasTex(1024,512,(g,w,h) => {
+  const G = g.createLinearGradient(0,0,0,h);
+  [["#c98a2c",0],["#b5521e",.09],["#a81a18",.24],["#a80d18",.6],["#9a1018",.85],["#b98a35",1]].forEach(([c,o]) => G.addColorStop(o,c));
+  g.fillStyle = G; g.fillRect(0,0,w,h);
+  for(let i=0;i<900;i++){ const x = rnd(0,w), y = rnd(-40,h*.75), l = rnd(60,260); g.strokeStyle = Math.random()<.45 ? `rgba(255,150,60,${rnd(.03,.13)})` : `rgba(90,0,8,${rnd(.04,.16)})`; g.lineWidth = rnd(1,4); g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+rnd(-8,8),y+l/2,x+rnd(-6,6),y+l); g.stroke(); }
+  for(let i=0;i<1100;i++){ g.fillStyle = `rgba(255,214,150,${rnd(.2,.6)})`; g.beginPath(); g.arc(rnd(0,w),h*(1-Math.random()**.8*.95),rnd(.6,1.7),0,TAU); g.fill(); }
+});
+const uP = {value:-1};
+const skinMat = new THREE.MeshPhysicalMaterial({map:skinTex,roughness:.42,clearcoat:.9,clearcoatRoughness:.24,envMapIntensity:1.5,side:THREE.DoubleSide});
+skinMat.onBeforeCompile = s => {
+  s.uniforms.uP = uP;
+  s.vertexShader = s.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 vQ;").replace("#include <begin_vertex>","#include <begin_vertex>\nvQ=uv;");
+  s.fragmentShader = s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec2 vQ;uniform float uP;")
+   .replace("#include <map_fragment>",`#include <map_fragment>
+    float th=1.-vQ.x, tt=th+floor(vQ.y*${N}.-th);
+    if(tt<uP) discard;
+    float a=(vQ.y*${N}.-tt), up=tt-1.<uP?a:1., side=tt-uP;
+    float e=min(up*.9,side*6.);
+    if(uP>-.99) diffuseColor.rgb=mix(vec3(1.,.86,.6),diffuseColor.rgb,smoothstep(.035,.06,e));`);
+};
+const skin = new THREE.Mesh(lathe(1),skinMat); apple.add(skin);
+
+// 果肉：上下两半
+const fleshTex = canvasTex(512,256,(g,w,h) => { g.fillStyle = "#fff0c4"; g.fillRect(0,0,w,h);
+  for(let i=0;i<700;i++){ g.strokeStyle = Math.random()<.5 ? "rgba(255,255,240,.25)" : "rgba(236,190,110,.13)"; const x = rnd(0,w), y = rnd(0,h); g.lineWidth = rnd(1,3); g.beginPath(); g.moveTo(x,y); g.lineTo(x+rnd(-20,20),y+rnd(-2,2)); g.stroke(); }
+  for(let k=1;k<N;k++){ g.strokeStyle = "rgba(214,150,70,.3)"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(w,h*k/N); g.lineTo(0,h*(k+1)/N); g.stroke(); } });
+const half = side => {
+  const m = new THREE.MeshPhysicalMaterial({map:fleshTex,roughness:.42,clearcoat:.45,clearcoatRoughness:.3,emissive:"#ff9c38",emissiveIntensity:.13,envMapIntensity:.5,side:THREE.BackSide});
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace("#include <common>","#include <common>\nvarying float vY;").replace("#include <begin_vertex>","#include <begin_vertex>\nvY=position.y;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>","#include <common>\nvarying float vY;").replace("#include <map_fragment>",`#include <map_fragment>\nif(vY*${side}.<0.) discard;`);
+  };
+  m.customProgramCacheKey = () => "half"+side;
+  const g = new THREE.Group(); g.add(new THREE.Mesh(lathe(.975),m)); apple.add(g); return g;
+};
+const topH = half(1), botH = half(-1);
+const starPath = (g,r1,r2,rot=-Math.PI/2) => { g.beginPath(); for(let i=0;i<10;i++){ const a = rot+i*Math.PI/5, r = i%2?r2:r1; g[i?"lineTo":"moveTo"](Math.cos(a)*r,Math.sin(a)*r); } g.closePath(); };
+const discTex = canvasTex(768,768,(g,w) => {
+  const c = w/2; g.translate(c,c);
+  const G = g.createRadialGradient(0,0,0,0,0,c); [["#ffe9ad",0],["#fff3d0",.4],["#fff0c6",.86],["#f6cf8a",.97],["#e2a75a",1]].forEach(([q,o]) => G.addColorStop(o,q));
+  g.fillStyle = G; g.fillRect(-c,-c,w,w);
+  g.strokeStyle = "rgba(222,164,80,.55)"; g.lineWidth = 3; g.beginPath();
+  for(let i=0;i<=200;i++){ const a = i/200*TAU, r = c*(.56+.045*Math.cos(5*a+Math.PI/2)); g[i?"lineTo":"moveTo"](Math.cos(a)*r,Math.sin(a)*r); } g.stroke();
+  g.shadowColor = "#ff9d2e"; g.shadowBlur = 80; g.lineJoin = "round"; g.fillStyle = g.strokeStyle = "#f59a1c"; g.lineWidth = 16; starPath(g,c*.4,c*.17); g.fill(); g.stroke();
+  g.shadowBlur = 0; g.fillStyle = "#ffd66b"; starPath(g,c*.31,c*.12); g.fill();
+  for(let i=0;i<5;i++){ g.save(); g.rotate(i*TAU/5); g.fillStyle = "#7a3b16"; g.beginPath(); g.ellipse(0,-c*.2,c*.024,c*.055,0,0,TAU); g.fill(); g.restore(); }
+});
+const disc = new THREE.Mesh(new THREE.CircleGeometry(1.004,96),new THREE.MeshStandardMaterial({map:discTex,roughness:.5,emissive:"#ffffff",emissiveMap:discTex,emissiveIntensity:.1}));
+disc.rotation.set(-Math.PI/2,0,Math.PI); botH.add(disc);
+
+// 果梗与叶子
+const stemC = new THREE.CatmullRomCurve3([[0,.38,0],[.01,.62,0],[.05,.86,.01],[.13,1.06,.03]].map(a => new THREE.Vector3(...a)));
+const stem = new THREE.Group(); topH.add(stem);
+stem.add(new THREE.Mesh(new THREE.TubeGeometry(stemC,20,.034,10),new THREE.MeshStandardMaterial({color:"#5d3a20",roughness:.8})));
+{ const g = new THREE.PlaneGeometry(1,1,20,10), a = g.attributes.position;
+  for(let i=0;i<a.count;i++){ const u = a.getX(i)+.5, v = a.getY(i)*2, w = .2*Math.sin(Math.PI*u**.8); a.setXYZ(i,u*.66,Math.sin(u*2.6)*.17+Math.abs(v)*w*.35,v*w); }
+  g.computeVertexNormals();
+  const l = new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:"#3f8a35",roughness:.4,clearcoat:.5,side:THREE.DoubleSide})); l.position.set(.05,.83,.02); l.rotation.set(.5,.35,.1); stem.add(l); }
+
+// 削下来的果皮
+const M = 330, rg = new THREE.BufferGeometry(), rp = new Float32Array(M*4*3), ruv = new Float32Array(M*4*2), ri = [];
+for(let i=0;i<M-1;i++) for(let j=0;j<3;j++){ const a = i*4+j; ri.push(a,a+1,a+4,a+1,a+5,a+4); }
+rg.setAttribute("position",new THREE.BufferAttribute(rp,3)); rg.setAttribute("uv",new THREE.BufferAttribute(ruv,2)); rg.setIndex(ri);
+const outM = new THREE.MeshPhysicalMaterial({map:skinTex,roughness:.36,clearcoat:1,clearcoatRoughness:.15,envMapIntensity:1.5,side:THREE.FrontSide,emissive:"#5a0508",emissiveIntensity:.35});
+const inM = new THREE.MeshPhysicalMaterial({color:"#ffe6ae",roughness:.5,emissive:"#ff9c38",emissiveIntensity:.16,side:THREE.BackSide});
+const rib = new THREE.Group(); [outM,inM].forEach(m => { const q = new THREE.Mesh(rg,m); q.frustumCulled = false; rib.add(q); }); apple.add(rib);
+let gather = 0, gatherT = 0;
+function ribbon(time){
+  rib.visible = p>-.97 && gather<.99; if(!rib.visible) return;
+  const L = p+1, vk = clamp((p+.5)/N,.03,.97), [kx,ky] = prof(vk*Math.PI), floor = -1.3;
+  for(let i=0;i<M;i++){
+    const u = (i/(M-1))**1.15*L, t = p-u, ang = KNIFE+TAU*u, b = smooth(.0,.42,u);
+    const v1 = clamp(t/N), v2 = clamp((t+1)/N), tip = smooth(0,.18,L-u);
+    const [,y1] = prof(v1*Math.PI), [,y2] = prof(v2*Math.PI), arc = (v2-v1)*Math.PI*1.0*tip;
+    const rh = .27+.032*u+.02*Math.sin(u*2+time), out = .16+.42*smooth(0,1.1,u);
+    const cx = Math.sin(KNIFE)*(kx+out)+.05*Math.sin(time*.8+u*.5)*smooth(.3,3,u), cz = Math.cos(KNIFE)*(kx+out);
+    let yh = ky-.4*u; yh = floor+Math.log(1+Math.exp((yh-floor)*5))/5;       // 触到湖面后盘起来
+    const flat = smooth(floor+.55,floor,yh);
+    for(let j=0;j<4;j++){
+      const f = j/3, v = v1+(v2-v1)*f, [sx,sy] = prof(v*Math.PI,1.012), k = (.5-f)*arc*(1-.3*b);
+      const r2 = rh+k*(.12-.85*flat), hx = cx+Math.sin(ang)*r2, hz = cz+Math.cos(ang)*r2, hy = yh+k*(1-.75*flat)+.012*u*flat;
+      let x = Math.sin(ang)*sx*(1-b)+hx*b, y = sy*(1-b)+hy*b, z = Math.cos(ang)*sx*(1-b)+hz*b;
+      if(gather>0){ const q = smooth(0,1,gather), s = 1-q, a = q*5, rx = x*Math.cos(a)+z*Math.sin(a), rz = z*Math.cos(a)-x*Math.sin(a); x = rx*s; z = rz*s+1.6*q; y = y*s; }
+      const n = (i*4+j)*3; rp[n] = x; rp[n+1] = y; rp[n+2] = z;
+      ruv[(i*4+j)*2] = -t; ruv[(i*4+j)*2+1] = v;
+    }
+  }
+  rg.attributes.position.needsUpdate = rg.attributes.uv.needsUpdate = true; rg.computeVertexNormals();
+}
+
+// 柔光
+const glowTex = canvasTex(256,256,(g) => { const G = g.createRadialGradient(128,128,0,128,128,128); G.addColorStop(0,"rgba(255,205,120,.75)"); G.addColorStop(.35,"rgba(255,160,70,.26)"); G.addColorStop(1,"rgba(255,140,50,0)"); g.fillStyle = G; g.fillRect(0,0,256,256); });
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true})); halo.position.z = -1.5; scene.add(halo);
+
+// 种子长成的圣诞树
+let grow = 0, growT = 0; const TH = 2.75, tree = new THREE.Group(); scene.add(tree);
+const uG = {value:0}, uT = {value:0}, uS = {value:1};
+{ const n = 5200, P = new Float32Array(n*3), C = new Float32Array(n*3), S = new Float32Array(n), col = new THREE.Color();
+  for(let i=0;i<n;i++){
+    const kind = i<3700?0:i<4900?1:2; let h,a,q;
+    if(kind===0){ h = 1-Math.sqrt(Math.random()); const tier = (h*6)%1; q = (1-h)*(.98-.26*tier)*Math.sqrt(rnd(.45,1)); a = rnd(0,TAU); col.set(["#1f8f5a","#36b06a","#0f6a4a","#8fdc9a"][i%4]); }
+    else if(kind===1){ h = (i-3700)/1200; a = h*TAU*5.5; q = (1-h)*1.0+.03; h += rnd(-.008,.008); col.set(i%5?"#ffc75e":"#fff3d0"); }
+    else { h = rnd(-.02,.02); a = rnd(0,TAU); q = rnd(.1,1.25); col.set("#ffd890"); }
+    P.set([Math.sin(a)*q*1.02,h*TH,Math.cos(a)*q*1.02],i*3); C.set([col.r,col.g,col.b],i*3); S[i] = kind===1?rnd(.05,.09):kind===2?rnd(.02,.05):rnd(.035,.075);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(P,3)); g.setAttribute("aC",new THREE.BufferAttribute(C,3)); g.setAttribute("aS",new THREE.BufferAttribute(S,1));
+  const m = new THREE.ShaderMaterial({uniforms:{uG,uT,uS},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+   vertexShader:`attribute vec3 aC;attribute float aS;uniform float uG,uT,uS;varying vec4 vC;void main(){float h=position.y/${TH};float k=smoothstep(h,h+.12,uG*1.13);vec3 q=position;q.xz*=mix(2.2,1.,k);q.y-=(1.-k)*.25;float tw=.72+.28*sin(uT*3.+position.x*31.+position.z*17.);vC=vec4(aC*1.5,k*tw);vec4 v=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=aS*uS;}`,
+   fragmentShader:`varying vec4 vC;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),1.6);gl_FragColor=vec4(vC.rgb*a*vC.a,a*vC.a*.85);}`});
+  const q = new THREE.Points(g,m); q.frustumCulled = false; tree.add(q); }
+const lg = lathe(1), am = new THREE.MeshPhysicalMaterial({map:skinTex,roughness:.35,clearcoat:1,side:THREE.BackSide,emissive:"#7a060c",emissiveIntensity:.55}), sg = new THREE.CylinderGeometry(.05,.05,.6,6), sm = new THREE.MeshBasicMaterial({color:"#c79a55"});
+const fruits = Array.from({length:24},(_,i) => { const h = .07+.8*((i+.5)/24), a = i*2.4, q = (1-h)*1.02, g = new THREE.Group(); g.add(new THREE.Mesh(lg,am)); const st = new THREE.Mesh(sg,sm); st.position.y = .85; g.add(st); g.position.set(Math.sin(a)*q,h*TH,Math.cos(a)*q); g.userData = {h,s:.105-.035*h}; tree.add(g); return g; });
+
+/* ---------- 雪、倒影、星星与字 ---------- */
+const fx = $("#fx"), fc = fx.getContext("2d"), sky = $("#sky"), sc = sky.getContext("2d");
+let treeK = 1, D = 1, snow = [], dots = [], textOn = 0, wy = 0;
+function size(){
+  W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio||1,2);
+  R.setPixelRatio(D); R.setSize(W,H,false);
+  for(const c of [fx,sky]){ c.width = W*D; c.height = H*D; }
+  const s = Math.max(W/1700,H/949); waterPx = H/2+(581/949-.5)*949*s;
+  ppu = Math.min(W*.255,H*.145); cam.aspect = W/H;
+  cam.position.set(0,.0,H/ppu/2/Math.tan(cam.fov*Math.PI/360)); cam.updateProjectionMatrix();
+  wy = (H/2-waterPx)/ppu;
+  const rs = document.documentElement.style, port = H>W*1.05, safe = 14;
+  if(port){
+    const appleTop = waterPx-2.55*ppu, treeTop = waterPx-(2.75+.45)*ppu, top0 = H*.034+safe;
+    rs.setProperty("--poemH",Math.max(120,appleTop-top0-14)+"px");
+    rs.setProperty("--poemF",Math.min(H*.0235,22,(appleTop-top0-14)/9.6)+"px");
+    const wf = Math.min(W*.08,32); rs.setProperty("--wishF",wf+"px");
+    const wishBot = H*.06+safe+3*1.36*wf+ppu*.55; treeK = Math.min(1,Math.max(.55,(waterPx-wishBot)/((2.75+.2)*ppu)));
+    rs.setProperty("--sayMax",Math.max(40,appleTop-H*.09-10)+"px");
+    } else { treeK = 1; ["--poemH","--poemF","--wishF","--sayMax"].forEach(k => rs.removeProperty(k)); }
+  snow = Array.from({length:calm?0:Math.round(clamp(W*H/5500,60,170))},() => ({x:rnd(0,W),y:rnd(0,H),r:rnd(.6,2.5),v:rnd(12,42),s:rnd(0,TAU)}));
+  if(stage==="end") dots.forEach(d => d.life = 0);
+}
+addEventListener("resize",size); size();
+
+const sprite = document.createElement("canvas"); sprite.width = sprite.height = 32;
+{ const g = sprite.getContext("2d"), G = g.createRadialGradient(16,16,0,16,16,16); G.addColorStop(0,"#fffdf2"); G.addColorStop(.25,"rgba(255,222,150,.9)"); G.addColorStop(.5,"rgba(255,195,100,.22)"); G.addColorStop(1,"rgba(255,180,80,0)"); g.fillStyle = G; g.fillRect(0,0,32,32); }
+
+function starTo(x,y){                                    // 星星绽开，光点聚成字
+  dots = [];
+  for(const el of document.querySelectorAll("#wish .big")){
+    const b = el.getBoundingClientRect(), rg2 = document.createRange(); rg2.selectNodeContents(el);
+    const tb = rg2.getBoundingClientRect(), cs = getComputedStyle(el), c = document.createElement("canvas");
+    c.width = Math.ceil(b.width); c.height = Math.ceil(b.height); const g = c.getContext("2d",{willReadFrequently:true});
+    g.font = cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily; if("letterSpacing" in g) g.letterSpacing = cs.letterSpacing; g.fillStyle = "#fff"; const mt = g.measureText(el.textContent); g.fillText(el.textContent,tb.left-b.left,tb.top-b.top+tb.height/2+(mt.fontBoundingBoxAscent-mt.fontBoundingBoxDescent)/2);
+    const im = g.getImageData(0,0,c.width,c.height).data, step = Math.max(2,Math.round(tb.width/110));
+    for(let i=0;i<c.height;i+=step) for(let j=0;j<c.width;j+=step) if(im[(i*c.width+j)*4+3]>120){
+      const a = rnd(0,TAU), r = rnd(.15,1)*Math.min(W,H)*.55; dots.push({x,y,mx:x+Math.cos(a)*r,my:y+Math.sin(a)*r*.8,tx:b.left+j,ty:b.top+i,d:rnd(0,.7),s:rnd(3,7),life:1,k:0,f:rnd(0,TAU)});
+    }
+  }
+}
+function drawStar(c,x,y,r,rot,al){
+  c.save(); c.translate(x,y); c.globalAlpha = al; c.globalCompositeOperation = "lighter"; c.drawImage(sprite,-r*4,-r*4,r*8,r*8); c.globalCompositeOperation = "source-over";
+  c.rotate(rot); c.fillStyle = "#fff3cd"; starPath(c,r,r*.45); c.fill(); c.restore();
+}
+
+/* ---------- 主循环 ---------- */
+let last = performance.now(), turnSeen = 0, starPos = null;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05,(now-last)/1000), T = (now-t0)/1000; last = now;
+  const ez = (a,b,k) => a+(b-a)*(1-Math.exp(-dt*k));
+  p = ez(p,pT,5); split = ez(split,splitT,2.6); gather = gatherT ? Math.min(1,gather+dt/.75) : 0; uP.value = p<-.97?-1.01:p;
+
+  const bob = calm?0:Math.sin(T*1.1)*.035, intro = smooth(0,1.8,T);
+  apple.position.y = wy+1.36+bob+(1-intro)*.4; apple.scale.setScalar(.85+.15*intro);
+  const idle = stage==="intro" ? T*.35 : 0, base = KNIFE+TAU*p;
+  if(stage==="intro") spin = idle; else spin = ez(spin,near(base,spin),stage==="peel"?14:3);
+  skin.rotation.y = topH.rotation.y = botH.rotation.y = spin; apple.rotation.x = .2; skin.visible = p<N-.02;
+  // 切开：上半升起，下半转过来露出星星
+  const s = smooth(0,1,split);
+  topH.position.set(-.55*s,1.0*s,-1.1*s); topH.rotation.z = .5*s; topH.scale.setScalar(1-.999*smooth(.55,1,split)); topH.visible = split<.985;
+  botH.rotation.set(.62*s,spin*(1-s),0,"XYZ"); botH.position.y = .12*s;
+  disc.visible = split>.01;
+  ribbon(T);
+  halo.position.set(0,apple.position.y,-1.5); halo.scale.setScalar(4.6+1.2*clamp((p+1)/(N+1))); halo.material.opacity = (.2+.5*clamp((p+1)/(N+1)))*(.92+.08*Math.sin(T*2))*intro;
+  // 苹果沉进雪里，树长出来
+  grow = growT ? Math.min(1,grow+dt/3.4) : 0; const gs = 1-smooth(0,1,sink); apple.scale.multiplyScalar(Math.max(gs,.001)); apple.visible = gs>.01; if(sinkT) sink = Math.min(1,sink+dt/1.1);
+  apple.position.y -= 1.2*(1-gs); const ge = smooth(0,1,grow);
+  tree.visible = grow>0; tree.position.y = wy+.03; tree.scale.setScalar(treeK); tree.rotation.y = T*.32; uG.value = ge; uT.value = calm?0:T; uS.value = ppu*D*treeK;
+  for(const f of fruits){ const q = smooth(f.userData.h,f.userData.h+.14,ge*1.05), pop = q*(1+.35*Math.sin(q*Math.PI)); f.scale.setScalar(Math.max(.0001,f.userData.s*pop)); f.rotation.y = T*.6+f.userData.h*9; }
+  if(grow>0){ halo.position.y = wy+TH*.45*treeK; halo.scale.setScalar(6*treeK); halo.material.opacity = .42*ge; }
+  R.render(scene,cam);
+
+  // 湖面倒影（一行一行错开，像水波）
+  const g = fc; g.setTransform(D,0,0,D,0,0); g.clearRect(0,0,W,H);
+  const hgt = Math.min(H-waterPx,ppu*3.1), st = 2, bw = Math.min(W,ppu*5), bx = (W-bw)/2;
+  for(let y=0;y<hgt;y+=st){
+    const src = waterPx-y-st; if(src<0) break;
+    g.globalAlpha = .5*(1-y/hgt)**.8; const o = (Math.sin(y*.16-T*2.1)*.9+Math.sin(y*.05+T*1.3)*1.6)*(.4+y/hgt*1.6);
+    g.drawImage(R.domElement,bx*D,src*D,bw*D,st*D,bx+o,waterPx+y,bw,st+.5);
+  }
+  g.globalAlpha = 1;
+  g.fillStyle = "#fff"; for(const q of snow){ q.y += q.v*dt; q.x += Math.sin(T*.7+q.s)*9*dt; if(q.y>H+4){ q.y = -4; q.x = rnd(0,W); } g.globalAlpha = .28+q.r*.2; g.beginPath(); g.arc(q.x,q.y,q.r,0,TAU); g.fill(); }
+  g.globalAlpha = 1;
+
+  // 夜空
+  const k = sc; k.setTransform(D,0,0,D,0,0); k.clearRect(0,0,W,H);
+  if(starPos){                                          // 星星先落进雪里，再随树梢一起长高
+    starPos.t += dt/1.5; const q = smooth(0,1,starPos.t), tip = waterPx-(TH*ge+.14*ge)*ppu*treeK;
+    const x = W/2+Math.sin(q*Math.PI*2)*W*.06*(1-q), y = grow>0 ? tip : starPos.y0+(waterPx-starPos.y0)*q*q;
+    if(grow<1) for(let i=0;i<2;i++) trail.push({x:x+rnd(-4,4),y:y+rnd(-4,4),l:1});
+    drawStar(k,x,y,ppu*treeK*(.1+.11*ge)*(1+.05*Math.sin(T*3)),grow<1?T*2*(1-ge):0,1);
+    if(starPos.t>=1 && !growT){ growT = 1; for(let i=0;i<46;i++) trail.push({x:x+rnd(-70,70),y:y+rnd(-26,8),l:rnd(.5,1.3)}); chime(0); }
+    if(grow>=1 && !starPos.done){ starPos.done = 1; starTo(x,y); chime(5); }
+  }
+  k.globalCompositeOperation = "lighter";
+  for(const q of trail){ q.l -= dt*.9; q.y += 14*dt; if(q.l>0){ k.globalAlpha = q.l*.7; k.drawImage(sprite,q.x-5,q.y-5,10,10); } } trail = trail.filter(q => q.l>0);
+  for(const d of dots){
+    d.k += dt; const a = smooth(0,1.1,d.k), b = smooth(1+d.d,2.7+d.d,d.k), fade = 1-smooth(4.2,6,d.k);
+    if(fade<=0) continue;
+    const x = (d.x+(d.mx-d.x)*a)*(1-b)+d.tx*b, y = (d.y+(d.my-d.y)*a)*(1-b)+d.ty*b, r = d.s*(1-.35*b);
+    k.globalAlpha = fade*(.65+.35*Math.sin(T*5+d.f)); k.drawImage(sprite,x-r/2,y-r/2,r,r);
+  }
+  k.globalAlpha = 1; k.globalCompositeOperation = "source-over";
+
+  if(stage==="peel"){
+    $("#prog i") && ($("#prog i").style.width = clamp((p+1)/(N+1))*100+"%");
+    const c = Math.floor((p+1)/(N+1)*5.3);
+    while(turnSeen<Math.min(c,5)){ $("#poem").children[turnSeen++].classList.add("in"); chime(turnSeen*2-2); }
+    if(p>N-.03) toLetter();
+  }
+}
+let spin = 0, trail = [], sink = 0, sinkT = 0;
+const near = (a,b) => a;                                 // 旋转量是连续的，不取模
+
+/* ---------- 剧情 ---------- */
+let sayId = 0;
+async function say(t){ const id = ++sayId, el = $("#say"); if(el.textContent){ el.classList.remove("on"); await wait(380); } if(id!==sayId) return; el.textContent = t; if(t) el.classList.add("on"); }
+function low(html,fn){ const el = $("#low"); el.classList.remove("on"); setTimeout(() => { el.innerHTML = html; if(html) el.classList.add("on"); const b = el.querySelector("button"); if(b) b.onclick = fn; },el.innerHTML?500:0); }
+function intro(){
+  stage = "intro"; $("#top").classList.add("on");
+  low('<p>听说果皮一次削到底不断，会有好运</p><button class="btn">削开它</button>',() => {
+    audioOn(); $("#top").classList.remove("on"); stage = "peel"; spin = spin%TAU-TAU; $("#poem").classList.add("on");
+    pT = -.72; low('<p>左右划一划苹果</p><div id="swipe"></div><div id="prog"><i></i></div>');
+  });
+}
+let drag = null;
+const gl = $("#gl");
+gl.addEventListener("pointerdown",e => { drag = {x:e.clientX,m:0}; try{ gl.setPointerCapture(e.pointerId); }catch(_){} });
+gl.addEventListener("pointermove",e => { if(!drag || stage!=="peel") return; const dx = Math.abs(e.clientX-drag.x); drag.x = e.clientX; drag.m += dx; drag.v = Math.min(dx,40); pT = Math.min(N,pT+Math.min(dx,110)/68); if(pT>N-.15) pT = N; });
+const up = () => { if(drag && stage==="peel"){ pT = Math.min(N,pT+(drag.m<6 ? 1.1 : (drag.v||0)/14)); if(pT>N-.15) pT = N; } drag = null; };
+gl.addEventListener("pointerup",up); gl.addEventListener("pointercancel",up);
+addEventListener("keydown",e => { if(stage==="peel" && /Arrow(Left|Right)/.test(e.key)) pT = pT>N-.8?N:pT+.7; });
+
+async function toLetter(){
+  stage = "letter"; low(""); await wait(1100); $("#poem").classList.remove("on"); gatherT = 1; chime(5); await wait(650);
+  $("#bg").classList.add("dim"); $("#mail").classList.add("on");
+}
+$("#poem").innerHTML = POEM.map(t => `<span>${t.replace("，","　")}</span>`).join("");
+{ const list = [...(TO?[TO+"："]:[]),...LETTER]; list.forEach(t => { const q = document.createElement("p"); q.textContent = t; $("#paper").append(q); });
+  const s = document.createElement("p"); s.className = "sig"; s.textContent = FROM; $("#paper").append(s);
+  const b = document.createElement("button"); b.textContent = "收下祝福"; b.disabled = true; b.onclick = closeLetter; $("#paper").append(b);
+  }
+$("#seal").onclick = async () => {
+  if($("#env").classList.contains("open")) return;
+  $("#env").classList.add("open"); chime(3); $("#paper").classList.add("on"); await wait(1300);
+  for(const q of $("#paper").children){ q.classList.add("in"); q.disabled = false; await wait(q.tagName==="P"?380:0); }
+};
+async function closeLetter(){
+  $("#mail").classList.remove("on"); $("#bg").classList.remove("dim"); await wait(700); $("#paper").classList.remove("on");
+  stage = "cut"; say("苹果里面还有个小惊喜");
+  low('<button class="btn">横着切开</button>',async () => {
+    low(""); splitT = 1; chime(7); await wait(1100); say("五颗种子，刚好围成一颗星");
+    await wait(1500); low('<button class="btn">种进雪里</button>',async () => {
+      low(""); say(""); $("#bg").classList.add("dim"); stage = "end"; starPos = {t:0,y0:waterPx-1.6*ppu}; sinkT = 1;
+      await wait(1500+3400+2900); $("#wish").classList.add("on"); await wait(2400);
+      low('<p style="font:34px/1.2 GV,cursive;color:#ffe6ad">Merry Christmas</p><button class="btn">再玩一次</button>',replay);
+    });
+  });
+}
+async function replay(){
+  $("#wish").classList.remove("on"); low(""); $("#bg").classList.remove("dim"); await wait(900);
+  sink = sinkT = grow = growT = 0; starPos = null; document.querySelectorAll("#poem .in").forEach(q => q.classList.remove("in")); p = pT = -1; split = splitT = gatherT = gather = 0; turnSeen = 0; dots = []; t0 = performance.now(); spin = 0;
+  $("#env").classList.remove("open"); document.querySelectorAll("#paper .in").forEach(q => q.classList.remove("in")); intro();
+}
+window.__dbg = {set:o => { if("p" in o) p = pT = o.p; if("split" in o) split = splitT = o.split; if("stage" in o) stage = o.stage; }};
+intro(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
